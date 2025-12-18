@@ -1,13 +1,34 @@
 <script setup>
 import GameCanvas from './components/GameCanvas.vue'
 import GameUI from './components/GameUI.vue'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const gameState = ref('start') // start, playing, paused, gameover, win
 const currentLevel = ref(1)
-const score = ref(0) 
+const score = ref(0)
 const life = ref(3)
 const requiredScore = ref(50)
+
+// 监听生命值变化，当生命值耗尽时游戏结束
+watch(() => life.value, (newLife) => {
+  if (newLife <= 0) {
+    gameState.value = 'gameover'
+  }
+})
+
+// 处理关卡通过
+const handleLevelClear = () => {
+  // 只有当生命值大于0时才能进入下一关
+  if (life.value > 0) {
+    if (currentLevel.value < 3) {
+      currentLevel.value++
+    } else {
+      gameState.value = 'win'
+    }
+  } else {
+    gameState.value = 'gameover'
+  }
+}
 </script>
 
 <template>
@@ -20,7 +41,7 @@ const requiredScore = ref(50)
 
     <div v-if="gameState === 'playing' || gameState === 'paused'" class="game-screen">
       <GameUI :score="score" :life="life" :level="currentLevel" :gameState="gameState" @toggle-pause="gameState = gameState === 'paused' ? 'playing' : 'paused'" />
-      <GameCanvas :gameState="gameState" :currentLevel="currentLevel" @update-score="score += $event" @update-life="life += $event" @level-clear="currentLevel < 3 ? currentLevel++ : (gameState = 'win')" />
+      <GameCanvas :gameState="gameState" :currentLevel="currentLevel" @update-score="score += $event" @update-life="life += $event" @level-clear="handleLevelClear" />
     </div>
 
     <div v-if="gameState === 'gameover'" class="gameover-screen">
@@ -121,24 +142,24 @@ body {
   .game-container {
     padding: 10px;
   }
-  
+
   .start-screen, .gameover-screen, .win-screen {
     padding: 20px;
     margin: 10px;
   }
-  
+
   .pixel-title {
     font-size: 1.8rem;
   }
-  
+
   .game-desc {
     font-size: 1rem;
   }
-  
+
   .final-score {
     font-size: 1.2rem;
   }
-  
+
   .pixel-btn {
     font-size: 1rem;
     padding: 12px 24px;
@@ -149,24 +170,24 @@ body {
   .game-container {
     padding: 5px;
   }
-  
+
   .start-screen, .gameover-screen, .win-screen {
     padding: 15px;
     margin: 5px;
   }
-  
+
   .pixel-title {
     font-size: 1.5rem;
   }
-  
+
   .game-desc {
     font-size: 0.9rem;
   }
-  
+
   .final-score {
     font-size: 1rem;
   }
-  
+
   .pixel-btn {
     font-size: 0.9rem;
     padding: 10px 20px;
