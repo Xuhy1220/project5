@@ -5,7 +5,7 @@ import { ref } from 'vue'
 
 const gameState = ref('start') // start, playing, paused, gameover, win
 const currentLevel = ref(1)
-const score = ref(0)
+const score = ref(0) 
 const life = ref(3)
 const requiredScore = ref(50)
 </script>
