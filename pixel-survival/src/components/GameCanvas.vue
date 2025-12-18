@@ -324,7 +324,7 @@ const updatePlayer = (player) => {
 
   // 跳跃
   if ((keysRef.value['ArrowUp'] || keysRef.value[' '] || keysRef.value['w']) && player.onGround) {
-    player.jumpForce = -15
+    player.jumpForce = -25
     player.onGround = false
   }
 
