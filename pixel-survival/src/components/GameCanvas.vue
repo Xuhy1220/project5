@@ -61,14 +61,29 @@ const createItems = (level) => {
   const itemCount = level === 1 ? 5 : level === 2 ? 8 : 10
 
   for (let i = 0; i < itemCount; i++) {
-    const type = Math.random() > 0.5 ? 'credit' : 'mealTicket'
+    // 随机选择道具类型，包括蓝色方块彩蛋
+    let type
+    const random = Math.random()
+    if (random < 0.45) {
+      type = 'credit'
+    } else if (random < 0.9) {
+      type = 'mealTicket'
+  } else if (item.type === 'mealTicket') {
+    ctx.value.fillRect(item.x + 3, item.y + 8, 14, 8)
+  } else if (item.type === 'blueCube') {
+    // 蓝色方块图标
+    ctx.value.fillRect(item.x + 2, item.y + 2, 6, 6)
+    ctx.value.fillRect(item.x + 12, item.y + 2, 6, 6)
+    ctx.value.fillRect(item.x + 2, item.y + 12, 6, 6)
+    ctx.value.fillRect(item.x + 12, item.y + 12, 6, 6)
+  }
     items.push({
       x: Math.random() * (canvas.width - 50) + 25,
       y: Math.random() * (canvas.height / 2) + 50,
       width: 20,
       height: 20,
       type: type,
-      value: type === 'credit' ? 10 : 5,
+      value: type === 'credit' ? 10 : type === 'mealTicket' ? 5 : 20,
       frame: 0,
       frameSpeed: 8
     })
@@ -120,7 +135,6 @@ const createNPCs = (level) => {
   }
 
   return npcs
-}
 
 // 获取随机NPC消息
 const getRandomNPCMessage = (level) => {
@@ -166,7 +180,11 @@ const drawPlayer = (player) => {
 const drawItem = (item) => {
   if (item.type === 'credit') {
     ctx.value.fillStyle = '#FFD700'
-  } else {
+  } else if (item.type === 'mealTicket') {
+    ctx.value.fillStyle = '#4CAF50'
+  } else if (item.type === 'blueCube') {
+    ctx.value.fillStyle = '#2196F3'
+  }
     ctx.value.fillStyle = '#4CAF50'
   }
 
@@ -324,7 +342,7 @@ const updatePlayer = (player) => {
 
   // 跳跃
   if ((keysRef.value['ArrowUp'] || keysRef.value[' '] || keysRef.value['w']) && player.onGround) {
-    player.jumpForce = -15
+    player.jumpForce = -25
     player.onGround = false
   }
 
@@ -453,6 +471,11 @@ const checkCollisions = () => {
 
       // 添加收集粒子效果
       addCollectParticles(item.x + item.width / 2, item.y + item.height / 2, item.type)
+
+      // 蓝色方块彩蛋提示
+      if (item.type === 'blueCube') {
+        showEasterEggMessage()
+      }
     }
   })
 
@@ -478,6 +501,43 @@ const checkCollisions = () => {
       // 添加互动粒子效果
       addInteractionParticles(npc.x + npc.width / 2, npc.y + npc.height / 2)
     }
+
+// 显示彩蛋提示
+const showEasterEggMessage = () => {
+  const messages = [
+    '发现神秘蓝色方块！',
+    '隐藏的秘密被你发现了！',
+    '蓝色方块蕴含着特殊力量！',
+    '恭喜你找到彩蛋！',
+    '这是一个不为人知的秘密...'
+  ]
+  const randomMessage = messages[Math.floor(Math.random() * messages.length)]
+
+  const messageEl = document.createElement('div')
+  messageEl.style.cssText = `
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(33, 150, 243, 0.9);
+    color: white;
+    padding: 25px;
+    border-radius: 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 1.3rem;
+    text-align: center;
+    z-index: 1001;
+    max-width: 350px;
+    border: 3px solid #fff;
+    box-shadow: 0 0 20px rgba(33, 150, 243, 0.6);
+  `
+  messageEl.textContent = randomMessage
+  document.body.appendChild(messageEl)
+
+  setTimeout(() => {
+    document.body.removeChild(messageEl)
+  }, 4000)
+}
   })
 }
 
@@ -509,17 +569,25 @@ const showNPCMessage = (message) => {
 
 // 添加收集粒子效果
 const addCollectParticles = (x, y, type) => {
-  const color = type === 'credit' ? { r: 255, g: 215, b: 0 } : { r: 76, g: 175, b: 80 }
-  for (let i = 0; i < 8; i++) {
+  let color
+  if (type === 'credit') {
+    color = { r: 255, g: 215, b: 0 }
+  } else if (type === 'mealTicket') {
+    color = { r: 76, g: 175, b: 80 }
+  } else if (type === 'blueCube') {
+    color = { r: 33, g: 150, b: 243 }
+  }
+  const particleCount = type === 'blueCube' ? 15 : 8
+  for (let i = 0; i < particleCount; i++) {
     particlesRef.value.push({
       x: x,
       y: y,
       vx: (Math.random() - 0.5) * 8,
       vy: (Math.random() - 0.5) * 8,
-      size: 4,
+      size: type === 'blueCube' ? 6 : 4,
       color: color,
-      life: 30,
-      maxLife: 30,
+      life: type === 'blueCube' ? 40 : 30,
+      maxLife: type === 'blueCube' ? 40 : 30,
       alpha: 1
     })
   }
