@@ -51,8 +51,8 @@ body {
 }
 
 .game-container {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -113,5 +113,63 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+}
+</style>
+
+<style scoped>
+@media (max-width: 768px) {
+  .game-container {
+    padding: 10px;
+  }
+  
+  .start-screen, .gameover-screen, .win-screen {
+    padding: 20px;
+    margin: 10px;
+  }
+  
+  .pixel-title {
+    font-size: 1.8rem;
+  }
+  
+  .game-desc {
+    font-size: 1rem;
+  }
+  
+  .final-score {
+    font-size: 1.2rem;
+  }
+  
+  .pixel-btn {
+    font-size: 1rem;
+    padding: 12px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .game-container {
+    padding: 5px;
+  }
+  
+  .start-screen, .gameover-screen, .win-screen {
+    padding: 15px;
+    margin: 5px;
+  }
+  
+  .pixel-title {
+    font-size: 1.5rem;
+  }
+  
+  .game-desc {
+    font-size: 0.9rem;
+  }
+  
+  .final-score {
+    font-size: 1rem;
+  }
+  
+  .pixel-btn {
+    font-size: 0.9rem;
+    padding: 10px 20px;
+  }
 }
 </style>
