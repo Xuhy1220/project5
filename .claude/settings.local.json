@@ -8,7 +8,9 @@
       "Bash(tree:*)",
       "Bash(cat:*)",
       "Bash(powershell -Command:*)",
-      "Bash(git restore:*)"
+      "Bash(git restore:*)",
+      "Bash(node -e:*)",
+      "Bash(node:*)"
     ]
   }
 }

@@ -68,15 +68,7 @@ const createItems = (level) => {
       type = 'credit'
     } else if (random < 0.9) {
       type = 'mealTicket'
-  } else if (item.type === 'mealTicket') {
-    ctx.value.fillRect(item.x + 3, item.y + 8, 14, 8)
-  } else if (item.type === 'blueCube') {
-    // 蓝色方块图标
-    ctx.value.fillRect(item.x + 2, item.y + 2, 6, 6)
-    ctx.value.fillRect(item.x + 12, item.y + 2, 6, 6)
-    ctx.value.fillRect(item.x + 2, item.y + 12, 6, 6)
-    ctx.value.fillRect(item.x + 12, item.y + 12, 6, 6)
-  }
+    } else {      type = 'blueCube'    }
     items.push({
       x: Math.random() * (canvas.width - 50) + 25,
       y: Math.random() * (canvas.height / 2) + 50,
@@ -184,8 +176,6 @@ const drawItem = (item) => {
     ctx.value.fillStyle = '#4CAF50'
   } else if (item.type === 'blueCube') {
     ctx.value.fillStyle = '#2196F3'
-  }
-    ctx.value.fillStyle = '#4CAF50'
   }
 
   ctx.value.fillRect(item.x, item.y, item.width, item.height)
@@ -501,6 +491,8 @@ const checkCollisions = () => {
       // 添加互动粒子效果
       addInteractionParticles(npc.x + npc.width / 2, npc.y + npc.height / 2)
     }
+  })
+}
 
 // 显示彩蛋提示
 const showEasterEggMessage = () => {
@@ -537,8 +529,6 @@ const showEasterEggMessage = () => {
   setTimeout(() => {
     document.body.removeChild(messageEl)
   }, 4000)
-}
-  })
 }
 
 // 显示NPC消息
@@ -706,52 +696,20 @@ onMounted(() => {
     gameLoop()
   }
 })
+  onUnmounted(() => {
+    // 清理事件监听
+    window.removeEventListener("keydown", handleKeyDown)
+    window.removeEventListener("keyup", handleKeyUp)
+    window.removeEventListener("resize", resizeCanvas)
 
-onUnmounted(() => {
-  // 清理事件监听
-  window.removeEventListener('keydown', handleKeyDown)
-  window.removeEventListener('keyup', handleKeyUp)
-  window.removeEventListener('resize', resizeCanvas)
-
-  // 停止游戏循环
-  if (gameLoopRef.value) {
-    cancelAnimationFrame(gameLoopRef.value)
-  }
-})
+    // 停止游戏循环
+    if (gameLoopRef.value) {
+      cancelAnimationFrame(gameLoopRef.value)
+    }
+  })
 </script>
 
-<template>
-  <div class="game-canvas-container">
-    <canvas ref="canvasRef" class="game-canvas"></canvas>
-  </div>
-</template>
-
 <style scoped>
-.game-canvas-container {
-  width: 100%;
-  height: calc(100vh - 100px);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: #87CEEB;
-  overflow: hidden;
-}
-
-.game-canvas {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-  border: 4px solid #333;
-  border-radius: 8px;
-  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-}
-
-@media (max-width: 768px) {
-  .game-canvas-container {
-    height: calc(100vh - 80px);
-  }
-
-  .game-canvas {
-    border-width: 2px;
   }
 }
 </style>
